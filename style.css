@@ -68,3 +68,29 @@ label,form h3,form p { display:block; margin-top:14px; overflow-wrap:anywhere }
 }
 #clearDialog .actions { flex-wrap:wrap }
 footer button { margin-top:12px }
+#filters { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px }
+#filters:empty { display:none }
+#filters button { max-width:100%; overflow-wrap:anywhere; border-radius:24px }
+#exact { margin-top:8px }
+#methods { flex-wrap:wrap }
+#methods { margin-top:12px }
+#methods button { flex:1; white-space:nowrap; padding-inline:6px }
+#filters [aria-pressed=true],.row button[aria-pressed=true] { background:#191919; color:white }
+.quantity { display:flex; align-items:center; gap:4px }
+.quantity button { min-width:44px; padding:6px }
+.quantity input:not([hidden]) { width:64px; margin:0; padding:5px; text-align:center; appearance:textfield }
+.quantity input::-webkit-inner-spin-button { appearance:none }
+.purchase,.actions { flex-wrap:wrap }
+.purchase { gap:6px }
+.purchase>button { flex:1; min-width:60px; padding-inline:6px }
+#cart { position:fixed; bottom:max(12px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(92%,880px); padding:15px; box-shadow:0 3px 20px #0003 }
+main:has(#cart:not([hidden])) { padding-bottom:100px }
+#lines>div,.history details p { margin:12px 0; padding-bottom:12px; border-bottom:1px solid #ddd; overflow-wrap:anywhere }
+#lines .row { border:0; padding-top:6px }
+.history summary { border:0; padding:6px 0 }
+@media(max-width:390px) {
+  .purchase .quantity { flex-basis:100%; margin-bottom:4px }
+  .purchase .quantity input { flex:1 }
+  #checkout { padding:16px }
+}
+[hidden] { display:none !important }
