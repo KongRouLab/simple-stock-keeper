@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const escapeText = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-const money = n => (stats.currency === "HKD" ? "HK$" : "NT$") + n.toLocaleString("zh-TW");
+const money = n => (stats.currency === "HKD" ? "HK$" : "NT$") + (Math.round(n * 100) / 100).toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const key = "simple-stock-keeper.v1";
 let data = { version: 1, currency: "TWD", fee: 0, items: [], bundles: [], log: [] };
 let stats = calculate(data), view = "items", editing, saved = null, blocked = false;
@@ -76,7 +76,7 @@ function product(item, i) {
   const disabled = s.left ? "" : "disabled";
   return `<article data-index="${i}">
     <div class="row"><h3>${escapeText(item.name)}</h3><button data-action="edit">編輯</button></div>
-    <strong>${money(item.price)}</strong> <small>成本 ${money(s.cost)}</small>
+    <strong>${money(item.price)}</strong> <small>${item.parts ? "每套" : "單件"}成本 ${money(s.cost)}</small>
     <p>${info}</p><div class="row"><strong>${s.left ? (item.parts ? "可售 " + s.left + " 套" : "剩餘 " + s.left + " 件") : "已售罄"}</strong>
     <button data-action="gift" ${disabled}>贈送</button><button class="primary" data-action="sale" ${disabled}>售出</button></div></article>`;
 }
@@ -129,12 +129,26 @@ function edit(item) {
   $("title").textContent = (item ? "編輯" : "新增") + (bundle ? "套組" : "單品");
   $("remove").hidden = !item;
   $("error").textContent = "";
-  const field = (label, id, value) => `<label>${label}<input id="${id}" type="number" inputmode="numeric" min="0" step="1" required value="${value ?? ""}"></label>`;
+  const field = (label, id, value) => `<label>${label}<input id="${id}" type="number" inputmode="${id === "totalCost" ? "decimal" : "numeric"}" min="0" step="${id === "totalCost" ? "0.01" : "1"}" required value="${value ?? ""}"></label>`;
   $("fields").innerHTML = `<label>名稱<input id="name" required maxlength="80" value="${escapeText(item?.name ?? "")}"></label>
     ${field("售價（" + stats.currency + "）", "price", item?.price)}` + (bundle ?
     "<h3>每套用量（0 表示不加入）</h3>" + data.items.map((a,i) =>
       field(escapeText(a.name), "qty"+i, item?.parts.find(p => p.id === a.id)?.qty ?? 0)).join("")
-    : field("單件成本（" + stats.currency + "）", "cost", item?.cost) + field("初始數量", "initial", item?.initial));
+    : field("此品項總成本（" + stats.currency + "）", "totalCost", item && stats.stock.get(item.id).totalCents / 100)
+      + field("初始數量", "initial", item?.initial)
+      + '<p>單件成本 <output id="unit" for="totalCost initial"></output></p>');
+  if (!bundle) {
+    const preview = () => {
+      const total = $("totalCost").valueAsNumber;
+      const initial = $("initial").valueAsNumber;
+      $("unit").textContent = "—";
+      if (!initial || !Number.isFinite(total)) return;
+      try { $("unit").textContent = money(unitCost(total, initial)); }
+      catch (err) { $("unit").textContent = err.message; }
+    };
+    $("totalCost").oninput = $("initial").oninput = preview;
+    preview();
+  }
   $("editor").showModal();
 }
 $("add").onclick = () => edit();
@@ -153,7 +167,7 @@ $("form").onsubmit = e => {
     check(row.name, "請輸入名稱");
     if (view === "items") {
       row.initial = $("initial").valueAsNumber;
-      row.cost = $("cost").valueAsNumber;
+      row.totalCost = $("totalCost").valueAsNumber;
     } else {
       row.parts = data.items.map((a,i) => ({ id: a.id, qty: $("qty"+i).valueAsNumber })).filter(p => p.qty);
       check(row.parts.length, "請至少加入一款單品");
