@@ -59,3 +59,64 @@ assert.throws(()=>calculate(event));
 batch.totalCost = 10;
 batch.initial = 0;
 assert.throws(()=>calculate({...event,log:[]}));
+
+const pos = {version:1,items,bundles:[{...kit,parts:data.log[0].parts}],log:[]};
+const draft = [{id:"k",gift:false,qty:2},{id:"b",gift:true,qty:1}];
+const cart = calculate({...pos,draft}).cart;
+assert.equal(cart.available.get("b").left,0);
+assert.equal(cart.subtotal,600);
+assert.throws(()=>calculate({...pos,draft:[...draft,...draft]}));
+const order = {number:1,time:1,lines:cart.lines,method:"現金",discount:50,price:550,cash:600};
+const checkout = log => calculate(JSON.parse(JSON.stringify({...pos,log})));
+const paid = checkout([order]);
+assert.equal(paid.receipts.get("現金"),550);
+assert.equal(paid.giftCost,30);
+assert.equal(paid.stock.get("b").sold,4);
+assert.equal(paid.orders,1);
+for (const invalid of [{cash:549},{method:"其他"},{discount:601},{price:551},{lines:[]}])
+  assert.throws(()=>checkout([{...order,...invalid}]));
+const second = {...order,number:2,method:"LINE Pay",cash:null};
+const corrected = checkout([{...order,voided:2},second]);
+assert.equal(corrected.receipts.has("現金"),false);
+assert.equal(corrected.receipts.get("LINE Pay"),550);
+assert.equal(corrected.orders,1);
+assert.deepEqual(corrected.stock,paid.stock);
+const bulk = transaction(items[0],false,initial.stock,3);
+assert.equal(checkout([bulk]).revenue,450);
+assert.throws(()=>transaction(items[0],false,initial.stock,4));
+assert.throws(()=>transaction(items[0],true,initial.stock,0));
+for (const method of ["街口支付","PayMe","AlipayHK"]) {
+  assert.equal(checkout([{...second,method}]).receipts.get(method),550);
+}
+assert.throws(()=>checkout([{...second,method:null}]));
+const giftOnly = checkout([{...second,lines:[cart.lines[1]],price:0,discount:0,method:null}]);
+assert.equal(giftOnly.giftCost,30);
+assert.equal(giftOnly.receipts.size,0);
+for (const tags of [1,[""],["重複","重複"],[null]]) {
+  assert.throws(()=>calculate({...pos,items:[{...items[0],tags},items[1]]}));
+}
+
+const thirds = {...batch,initial:3,totalCost:100};
+for (const voidIndex of [0,1]) {
+  const state = {...event,items:[thirds],log:[]};
+  function sell() {
+    const line = transaction(thirds,false,calculate(state).stock);
+    state.log.push({...order,number:state.log.length+1,lines:[line],discount:0,price:50});
+  }
+  sell(); sell(); sell();
+  state.log[voidIndex].voided = 5;
+  const partial = calculate(state);
+  assert.equal(partial.remaining, state.log[voidIndex].lines[0].cost);
+  sell();
+  const final = calculate(state);
+  assert.equal(final.soldCost,100);
+  assert.equal(final.remaining,0);
+  assert.equal(final.net,50);
+}
+const pending = {method:"PayMe",discount:5,cash:50};
+assert.throws(()=>calculate({...pos,draft,pending}));
+assert.doesNotThrow(()=>calculate({...pos,draft,pending,currency:"HKD"}));
+assert.throws(()=>calculate({...pos,draft:[draft[1]],pending,currency:"HKD"}));
+const broken = structuredClone(order);
+broken.lines[0].parts[0].costCents++;
+assert.throws(()=>checkout([broken]));

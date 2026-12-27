@@ -2,25 +2,40 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庫存手帳 · Simple Stock Keeper</title>
+<title>出攤好累 · Simple Stock Keeper</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="stock.js"></script>
 <script defer src="app.js"></script>
 <main>
   <header>
-    <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 12l9-5 9 5-9 5zM7 16l9 5 9-5M7 20l9 5 9-5" fill="none" stroke="white" stroke-width="1.6"/></svg>庫存手帳</h1>
+    <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 12l9-5 9 5-9 5zM7 16l9 5 9-5M7 20l9 5 9-5" fill="none" stroke="white" stroke-width="1.6"/></svg><span id="appName">出攤好累</span></h1>
     <div><button id="importBtn">↓ 匯入</button> <button id="exportBtn">↑ 匯出</button></div>
     <input type="file" hidden accept=".json,application/json" id="file">
   </header>
   <p role="alert" id="warning"></p>
   <button hidden id="raw">下載損毀的原始存檔</button>
   <section id="summary" aria-label="銷售摘要"></section>
-  <aside><select id="currency" aria-label="全場幣別（不換算匯率）"><option>TWD</option><option>HKD</option></select><button id="feeBtn"></button><span id="status" role="status"></span><button id="undo">↶ 復原上一步</button></aside>
-  <nav aria-label="檢視"><button data-view="items">單品</button><button data-view="bundles">套組</button><button data-view="log">操作紀錄</button></nav>
+  <aside><select id="currency" aria-label="展場地區（不換算匯率）"><option value="TWD">台灣 TWD</option><option value="HKD">香港 HKD</option></select><button id="feeBtn"></button><span id="status" role="status"></span><button id="undo">↶ 復原上一步</button></aside>
+  <nav aria-label="檢視"><button data-view="items">單品</button><button data-view="bundles">套組</button><button data-view="log">訂單紀錄</button></nav>
+  <div id="filters" role="group" aria-label="依標籤篩選"></div>
   <div class="bar"><strong id="count"></strong><button class="primary" id="add"></button></div>
   <section id="list"></section>
   <footer>資料只存在此瀏覽器。換裝置或清除資料前，請先匯出 JSON 備份。<p><button id="clearBtn">清除本機資料</button></p></footer>
+  <button hidden id="cart" class="primary"></button>
 </main>
+<dialog id="checkout" aria-labelledby="orderTitle">
+  <h2 id="orderTitle"></h2>
+  <div id="lines"></div>
+  <form id="pay">
+    <label>整單折扣金額<input required id="discount" type="number" min="0" inputmode="numeric"></label>
+    <h3 id="due" aria-live="polite"></h3>
+    <div class="row" id="methods"></div>
+    <label id="received">實收現金<input id="tender" required type="number" min="0" inputmode="numeric"></label>
+    <button type="button" id="exact">金額剛好</button>
+    <p id="change" role="status"></p>
+    <div class="actions"><button type="button" id="discard">取消訂單</button><button type="button" id="back">繼續選購</button><button id="finish" class="primary">確認結帳</button></div>
+  </form>
+</dialog>
 <dialog id="clearDialog" aria-labelledby="clearTitle">
   <h2 id="clearTitle">清除本機資料？</h2>
   <p id="clearInfo"></p>
