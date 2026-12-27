@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>庫存手帳 · Simple Stock Keeper</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="stock.js"></script>
+<script defer src="app.js"></script>
+<main>
+  <header>
+    <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 12l9-5 9 5-9 5zM7 16l9 5 9-5M7 20l9 5 9-5" fill="none" stroke="white" stroke-width="1.6"/></svg>庫存手帳</h1>
+    <div><button id="importBtn">↓ 匯入</button> <button id="exportBtn">↑ 匯出</button></div>
+    <input type="file" hidden accept=".json,application/json" id="file">
+  </header>
+  <p role="alert" id="warning"></p>
+  <button hidden id="raw">下載損毀的原始存檔</button>
+  <section id="summary" aria-label="銷售摘要"></section>
+  <aside><select id="currency" aria-label="全場幣別（不換算匯率）"><option>TWD</option><option>HKD</option></select><button id="feeBtn"></button><span id="status" role="status"></span><button id="undo">↶ 復原上一步</button></aside>
+  <nav aria-label="檢視"><button data-view="items">單品</button><button data-view="bundles">套組</button><button data-view="log">操作紀錄</button></nav>
+  <div class="bar"><strong id="count"></strong><button class="primary" id="add"></button></div>
+  <section id="list"></section>
+  <footer>資料只存在此瀏覽器。換裝置或清除資料前，請先匯出 JSON 備份。<p><button id="clearBtn">清除本機資料</button></p></footer>
+</main>
+<dialog id="clearDialog" aria-labelledby="clearTitle">
+  <h2 id="clearTitle">清除本機資料？</h2>
+  <p id="clearInfo"></p>
+  <p>清除後無法復原。請先確認備份已下載，之後可用 JSON 匯入。</p>
+  <div class="actions"><button id="backup">匯出 JSON</button><button id="keep" autofocus>取消</button><button id="erase" class="primary">確定清除</button></div>
+</dialog>
+<dialog id="feeDialog"><form id="feeForm"><h2>攤位費</h2><label>整場費用（<span id="feeUnit"></span>）<input required type="number" min="0" step="1" inputmode="numeric" id="fee"></label><p>計入總成本，從毛利中扣除一次。</p><p role="alert" id="feeError"></p><div class="actions"><button type="button" id="feeCancel">取消</button><button class="primary">儲存</button></div></form></dialog>
+<dialog id="editor">
+  <form id="form">
+    <h2 id="title"></h2>
+    <div id="fields"></div>
+    <p id="error" role="alert"></p>
+    <div class="actions"><button type="button" id="remove">刪除</button><button type="button" id="cancel">取消</button><button class="primary">儲存</button></div>
+  </form>
+</dialog>
+</html>

@@ -1,0 +1,13 @@
+# Local inventory exports and damaged saves
+stock-*.json
+damaged-*.json
+
+# Local development
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+.env
+.env.*
+!.env.example
